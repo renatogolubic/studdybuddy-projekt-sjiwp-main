@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Nunito:wght@300;400;500;600;700&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,500&display=swap');
 @import "tailwindcss";
 
 @plugin "daisyui" {
@@ -351,8 +351,170 @@ h1, h2, h3, .display {
   font-size: 0.9rem;
 }
 
+/* ── HERO TYPEWRITER ANIMACIJE ── */
+.hero-cursor {
+  display: inline-block;
+  color: var(--teal);
+  font-weight: 300;
+  margin-left: 2px;
+  opacity: 1;
+}
+.hero-cursor-blink {
+  animation: cursorBlink 1.1s step-end infinite;
+}
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.hero-underline {
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 640px) {
   .page-container, .page-sm, .page-md { padding: 1rem; }
   .sb-navbar { padding: 0 1rem; }
+}
+
+/* ── DESKTOP NAV / MOBILE NAV VISIBILITY ── */
+.sb-nav-desktop { display: flex; }
+.sb-nav-mobile  { display: none; }
+
+/* ── HAMBURGER BUTTON ── */
+.hamburger-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.hamburger-btn:hover { background: var(--surface2); color: var(--text); }
+
+/* ── MOBILE DROPDOWN MENU ── */
+.mobile-menu {
+  position: fixed;
+  top: 62px; left: 0; right: 0;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border2);
+  z-index: 49;
+  padding: 0.5rem 0;
+  box-shadow: var(--shadow-md);
+  animation: menuSlide 0.18s ease;
+}
+@keyframes menuSlide {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.mobile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1.25rem;
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+.mobile-menu-item:hover { background: var(--surface); color: var(--text); }
+.mobile-menu-item svg   { flex-shrink: 0; }
+.mobile-menu-divider    { height: 1px; background: var(--border); margin: 0.375rem 0; }
+
+/* Overlay za zatvaranje menija klikom vani */
+.mobile-overlay {
+  position: fixed;
+  inset: 62px 0 0 0;
+  z-index: 48;
+  background: rgba(0,0,0,0.4);
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 64px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  z-index: 50;
+  padding: 0 0.5rem;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  align-items: center;
+  justify-content: space-around;
+}
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--text3);
+  text-decoration: none;
+  font-size: 0.6875rem;
+  transition: color 0.15s ease;
+  flex: 1;
+}
+.bottom-nav-item span { line-height: 1; }
+.bottom-nav-item.active { color: var(--teal); }
+.bottom-nav-item.active svg { stroke: var(--teal); }
+
+/* Srednji gumb za novu bilješku */
+.bottom-nav-create {
+  width: 48px; height: 48px;
+  min-width: 48px;
+  background: var(--teal);
+  color: #0D1F1A !important;
+  border-radius: 50%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 12px rgba(94,207,177,0.35);
+  flex: 0;
+  margin-bottom: 8px;
+}
+.bottom-nav-create svg { stroke: #0D1F1A; }
+
+/* Footer sakrij na mobitelu kad postoji bottom nav */
+.sb-footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text3);
+}
+
+/* ── MOBILE BREAKPOINT ── */
+@media (max-width: 768px) {
+  .sb-nav-desktop { display: none !important; }
+  .sb-nav-mobile  { display: flex; gap: 0.5rem; align-items: center; }
+  .bottom-nav     { display: flex; }
+  .sb-footer      { display: none; }
+
+  /* Dodaj padding za bottom nav */
+  main { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+
+  /* Kartice bilješki — jedan stupac */
+  .page-container, .page-md { padding: 0.875rem; }
+  .page-sm { padding: 1rem; }
+
+  /* Profil — jedan stupac */
+  [style*="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"] {
+    grid-template-columns: 1fr !important;
+  }
 }

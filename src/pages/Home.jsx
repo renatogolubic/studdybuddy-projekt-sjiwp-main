@@ -1,4 +1,4 @@
-import { createSignal, createMemo, Show, For, createEffect } from "solid-js";
+import { createSignal, createMemo, Show, For, createEffect, onMount } from "solid-js";
 import { isAuthenticated, authService } from "../services/auth.js";
 import { getPublicNotes, toggleNoteFavorite } from "../services/db.js";
 import { addToast } from "../components/Toast.jsx";
@@ -6,6 +6,26 @@ import { formatDistanceToNow } from "date-fns";
 import { hr } from "date-fns/locale";
 
 const SUBJECTS = ["Sve","Matematika","Fizika","Kemija","Biologija","Hrvatski","Engleski","Povijest","Geografija","Informatika","Ostalo"];
+
+// Typewriter hook
+function useTypewriter(text, speed = 60, delay = 300) {
+  const [displayed, setDisplayed] = createSignal("");
+  const [done, setDone] = createSignal(false);
+
+  onMount(() => {
+    let i = 0;
+    const timeout = setTimeout(() => {
+      const interval = setInterval(() => {
+        i++;
+        setDisplayed(text.slice(0, i));
+        if (i >= text.length) { clearInterval(interval); setDone(true); }
+      }, speed);
+    }, delay);
+    return () => clearTimeout(timeout);
+  });
+
+  return { displayed, done };
+}
 
 export default function Home() {
   const [notes, setNotes] = createSignal([]);
@@ -15,6 +35,10 @@ export default function Home() {
   const [activeSubject, setActiveSubject] = createSignal("Sve");
   const [lastDoc, setLastDoc] = createSignal(null);
   const [hasMore, setHasMore] = createSignal(false);
+
+  // Typewriter za hero naslov — dva reda odvojeno
+  const line1 = useTypewriter("Dijeli znanje,", 55, 400);
+  const line2 = useTypewriter("uči zajedno.", 65, 400 + "Dijeli znanje,".length * 55 + 200);
 
   const loadNotes = async () => {
     setLoading(true);
@@ -71,14 +95,32 @@ export default function Home() {
       <Show when={!isAuthenticated()}>
         <div style="background:var(--bg2); border-bottom:1px solid var(--border); padding:4rem 1.5rem; text-align:center;">
           <div style="max-width:600px; margin:0 auto;">
-            <h1 style="font-family:var(--font-display); font-size:clamp(2rem,5vw,3.25rem); font-weight:700; margin:0 0 1rem; color:var(--text); line-height:1.15;">
-              Dijeli znanje,<br/><span style="color:var(--teal);">uči zajedno.</span>
+
+            {/* Cursive typewriter naslov */}
+            <h1 style="margin:0 0 1rem; line-height:1.3;">
+              <span style="display:block; font-family:'Dancing Script',cursive; font-size:clamp(2.25rem,6vw,3.75rem); font-weight:700; color:var(--text); letter-spacing:0.01em;">
+                {line1.displayed()}
+                <Show when={!line1.done()}>
+                  <span class="hero-cursor">|</span>
+                </Show>
+              </span>
+              <span style="display:block; font-family:'Dancing Script',cursive; font-size:clamp(2.25rem,6vw,3.75rem); font-weight:700; color:var(--teal); letter-spacing:0.01em; min-height:1.3em; position:relative; display:inline-block;">
+                {line2.displayed()}
+                <Show when={line2.done()}>
+                  <svg class="hero-underline" viewBox="0 0 220 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2,8 C40,2 80,11 120,6 C160,1 195,9 218,7" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1">
+                      <animate attributeName="stroke-dashoffset" from="1" to="0" dur="0.6s" begin="0s" fill="freeze" />
+                    </path>
+                  </svg>
+                </Show>
+              </span>
             </h1>
-            <p style="font-size:1.0625rem; color:var(--text2); max-width:440px; margin:0 auto 2rem; line-height:1.7;">
+
+            <p style="font-size:1.0625rem; color:var(--text2); max-width:440px; margin:0 auto 2rem; line-height:1.7; opacity:0; animation: fadeUp 0.6s ease forwards; animation-delay:3.2s;">
               Besplatna platforma za dijeljenje bilješki, pronalaženje materijala i grupno učenje.
             </p>
-            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
-              <a href="/user/signup" class="btn-primary" style="padding:0.75rem 2rem; font-size:0.9375rem;">Počni besplatno</a>
+            <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap; opacity:0; animation: fadeUp 0.6s ease forwards; animation-delay:3.5s;">
+              <a href="/user/signup" class="btn-primary" style="padding:0.75rem 2rem; font-size:0.9375rem;">Počni</a>
               <a href="/notes/search" class="btn-outline" style="padding:0.75rem 2rem; font-size:0.9375rem;">Pregledaj bilješke</a>
             </div>
           </div>
